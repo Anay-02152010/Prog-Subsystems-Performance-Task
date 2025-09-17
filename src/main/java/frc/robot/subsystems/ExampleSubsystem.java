@@ -10,6 +10,8 @@ import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -79,12 +81,23 @@ public class ExampleSubsystem extends SubsystemBase implements Reportable {
 
   @Override
   public void initShuffleboard(LOG_LEVEL priority) {
+    if (priority == LOG_LEVEL.OFF) {
+      return;
+    }
+    ShuffleboardTab tab = Shuffleboard.getTab("Flywheel");
     switch (priority) {
       case OFF:
         break;
       case ALL:
+        tab.addDouble("Velocity", () -> motor.getVelocity().getValueAsDouble());
+        tab.addDouble("Supply Current",() -> motor.getSupplyCurrent().getValueAsDouble());
+        tab.addDouble("Stator Current",() -> motor.getStatorCurrent().getValueAsDouble());
       case MEDIUM:
+      tab.addBoolean("Enabled", () -> enabled);
+      tab.addNumber("Target Velocity", ()-> desiredSpeed);
       case MINIMAL:
+      tab.addDouble("Voltage",()->motor.getMotorVoltage().getValueAsDouble());
+      tab.addDouble("Temperature", () -> motor.getDeviceTemp().getValueAsDouble());
         break;
     }
   }
